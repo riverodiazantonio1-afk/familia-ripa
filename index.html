@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organización Familiar - Comida + Orden</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2e5a44">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Shell Container -->
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <h1 class="logo-text">Hogar <span>Rivero Pardinas</span></h1>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div id="current-date-badge" class="date-badge">Cargando fecha...</div>
+          <button id="btn-open-settings" class="icon-btn" style="background: none; border: none; color: var(--primary); cursor: pointer; display: flex; align-items: center;" aria-label="Ajustes de Familia">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content (SPA Views) -->
+    <main class="app-main">
+      
+      <!-- VIEW: HOY (Default) -->
+      <section id="view-hoy" class="app-view active">
+        <!-- Day Selector Slider -->
+        <div class="day-slider">
+          <button id="prev-day-btn" class="slider-arrow" aria-label="Día anterior">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" fill="currentColor"/></svg>
+          </button>
+          <h2 id="selected-day-title" class="current-day-name">Lunes</h2>
+          <button id="next-day-btn" class="slider-arrow" aria-label="Día siguiente">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" fill="currentColor"/></svg>
+          </button>
+        </div>
+
+        <!-- Worry Selector (Psychological Focus Dropdown) -->
+        <div class="worry-selector-container">
+          <label for="select-preocupacion" class="worry-label">¿Qué te preocupa hoy?</label>
+          <div class="select-styled-wrapper">
+            <select id="select-preocupacion" class="worry-select">
+              <option value="comida">🍳 Qué cocinar hoy</option>
+              <option value="comprar">🛒 Qué comprar hoy (para mañana)</option>
+              <option value="casa">🧹 Qué ordenar y limpiar hoy</option>
+            </select>
+            <div class="select-arrow">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW: COMIDAS -->
+        <div id="subview-comida" class="sub-view active">
+          <h3 class="desktop-only-header">🍳 ¿Qué hay que cocinar hoy?</h3>
+          <div class="cards-grid">
+            <!-- Desayuno Card -->
+            <div class="meal-card" data-meal="desayuno">
+              <div class="meal-header">
+                <span class="meal-tag tag-desayuno">Desayuno</span>
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="chk-desayuno">
+                  <span class="checkmark"></span>
+                </label>
+              </div>
+              <h3 id="meal-desayuno-title" class="meal-title">Plato</h3>
+              <div id="meal-desayuno-ingr" class="meal-ingredients">Ingredientes...</div>
+            </div>
+
+            <!-- Comida Card -->
+            <div class="meal-card" data-meal="comida">
+              <div class="meal-header">
+                <span class="meal-tag tag-comida">Comida</span>
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="chk-comida">
+                  <span class="checkmark"></span>
+                </label>
+              </div>
+              <h3 id="meal-comida-title" class="meal-title">Plato</h3>
+              <div id="meal-comida-ingr" class="meal-ingredients">Ingredientes...</div>
+              <div id="meal-comida-acomp-box" class="acomp-box">
+                <span class="acomp-tag">Acompañamiento</span>
+                <p id="meal-comida-acomp"></p>
+              </div>
+            </div>
+
+            <!-- Merienda Card -->
+            <div class="meal-card" data-meal="merienda">
+              <div class="meal-header">
+                <span class="meal-tag tag-merienda">Merienda</span>
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="chk-merienda">
+                  <span class="checkmark"></span>
+                </label>
+              </div>
+              <h3 id="meal-merienda-title" class="meal-title">Plato</h3>
+              <div id="meal-merienda-ingr" class="meal-ingredients">Ingredientes...</div>
+            </div>
+
+            <!-- Cena Card -->
+            <div class="meal-card" data-meal="cena">
+              <div class="meal-header">
+                <span class="meal-tag tag-cena">Cena</span>
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="chk-cena">
+                  <span class="checkmark"></span>
+                </label>
+              </div>
+              <h3 id="meal-cena-title" class="meal-title">Plato</h3>
+              <div id="meal-cena-ingr" class="meal-ingredients">Ingredientes...</div>
+              <div id="meal-cena-acomp-box" class="acomp-box">
+                <span class="acomp-tag">Acompañamiento</span>
+                <p id="meal-cena-acomp">Ensalada / verdura fresca</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW: COMPRAR HOY (PARA MAÑANA) -->
+        <div id="subview-comprar" class="sub-view">
+          <h3 class="desktop-only-header">🛒 ¿Qué hay que comprar hoy (para mañana)?</h3>
+          <div class="info-card tomorrow-compra-card" style="border-left: 4px solid var(--primary);">
+            <div class="zone-header">
+              <span class="zone-badge">Compra para Mañana</span>
+              <h3 id="tomorrow-day-title" style="font-size: 1.1rem; font-weight: 600; text-transform: capitalize;">Cargando...</h3>
+            </div>
+            <p class="card-desc">Ingredientes sugeridos para las comidas de mañana (multiplicados por el número de comensales).</p>
+            <div id="tomorrow-shopping-list" class="compra-items-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW: CASA Y ORDEN -->
+        <div id="subview-casa" class="sub-view">
+          <h3 class="desktop-only-header">🧹 ¿Qué hay que ordenar y limpiar hoy?</h3>
+          
+          <div class="cleaning-timeline">
+            
+            <!-- STEP 1: MORNING ROUTINE -->
+            <div class="timeline-item">
+              <div class="timeline-header">
+                <span class="timeline-time-badge">🌅 POR LA MAÑANA</span>
+                <h4 class="timeline-title">Rutina de la Mañana</h4>
+              </div>
+              <div class="timeline-content-card">
+                <p class="timeline-card-desc" style="font-family: var(--font-serif); font-style: italic; margin-bottom: 10px; color: var(--text-secondary); font-size: 0.8rem;">Hábitos obligatorios antes de empezar tu día.</p>
+                <div id="routine-list-morning" class="routine-list">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+            
+            <!-- STEP 2: MIDDAY ZONE CLEANING -->
+            <div class="timeline-item">
+              <div class="timeline-header">
+                <span class="timeline-time-badge">☀️ AL MEDIODÍA / TARDE</span>
+                <h4 class="timeline-title">Foco de Limpieza Profunda</h4>
+              </div>
+              
+              <!-- Weekly Cleaning Zone Info -->
+              <div class="timeline-content-card zone-info-card" style="margin-bottom: 12px;">
+                <div class="zone-header">
+                  <span class="zone-badge">Zona del Día</span>
+                  <h3 id="zone-title" class="zone-name">Cargando zona...</h3>
+                </div>
+                <ul id="zone-tasks" class="zone-task-list">
+                  <!-- Dynamically populated -->
+                </ul>
+              </div>
+
+              <!-- Saturday Blessing (Special Block) -->
+              <div id="saturday-blessing-card" class="timeline-content-card blessing-card" style="display: none;">
+                <div class="zone-header">
+                  <span class="zone-badge badge-blessing">Bendición del Hogar (Sábados)</span>
+                  <h3>Limpieza Rápida en Pareja (~30 min)</h3>
+                </div>
+                <div id="blessing-tasks" class="blessing-tasks-container">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+            
+            <!-- STEP 3: EVENING / NIGHT ROUTINE -->
+            <div class="timeline-item">
+              <div class="timeline-header">
+                <span class="timeline-time-badge">🌆 POR LA TARDE / NOCHE</span>
+                <h4 class="timeline-title">Rutina de la Tarde y Cierre</h4>
+              </div>
+              <div class="timeline-content-card">
+                <p class="timeline-card-desc" style="font-family: var(--font-serif); font-style: italic; margin-bottom: 10px; color: var(--text-secondary); font-size: 0.8rem;">Recogida rápida y preparación del día siguiente.</p>
+                
+                <!-- Quick Action: Rescate Suelo inline inside evening card -->
+                <div class="quick-action-bar" style="margin-bottom: 12px;">
+                  <button id="btn-quick-rescate" class="action-btn-primary animate-pulse" style="padding: 10px 15px; font-size: 0.85rem; border-radius: var(--radius-sm);">
+                    <svg viewBox="0 0 24 24" width="16" height="16" class="btn-icon"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" fill="currentColor"/></svg>
+                    Iniciar Alarma de Rescate (5 min)
+                  </button>
+                </div>
+
+                <div id="routine-list-tardenoche" class="routine-list">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 4: PERMANENT HOT SPOTS -->
+            <div class="timeline-item">
+              <div class="timeline-header">
+                <span class="timeline-time-badge">📌 CONTROL DIARIO</span>
+                <h4 class="timeline-title">Puntos Calientes (Hot Spots)</h4>
+              </div>
+              <div class="timeline-content-card">
+                <p class="timeline-card-desc" style="font-family: var(--font-serif); font-style: italic; margin-bottom: 10px; color: var(--text-secondary); font-size: 0.8rem;">Despejar rápidamente para evitar la acumulación de desorden.</p>
+                <div id="hotspots-grid" class="hotspots-grid">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SEMANA -->
+      <section id="view-semana" class="app-view">
+        <h2 class="view-title">Menú de la Semana</h2>
+        <div id="weekly-table-container" class="weekly-table-container">
+          <!-- Dynamically populated weekly summary -->
+        </div>
+      </section>
+
+      <!-- VIEW: LISTA DE LA COMPRA -->
+      <section id="view-compra" class="app-view">
+        <div class="compra-header">
+          <h2 class="view-title">Lista de la Compra</h2>
+          
+          <div class="people-selector">
+            <label for="input-personas">Comensales:</label>
+            <div class="number-input-wrapper">
+              <button id="btn-dec-people" class="num-btn">-</button>
+              <input type="number" id="input-personas" min="1" max="20" value="6">
+              <button id="btn-inc-people" class="num-btn">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="compra-actions">
+          <button id="btn-regenerar-compra" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor"/></svg>
+            Regenerar
+          </button>
+          <button id="btn-limpiar-comprados" class="btn-danger">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>
+            Vaciar comprados
+          </button>
+        </div>
+
+        <!-- Grocery Categories Container -->
+        <div id="compra-categorias" class="compra-categories-container">
+          <!-- Dynamically populated categories -->
+        </div>
+      </section>
+
+      <!-- Settings Modal (Familia / Ajustes) -->
+      <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 550px;">
+          <div class="modal-header">
+            <h2 style="margin: 0; font-size: 1.3rem;">Familia y Ajustes</h2>
+            <button id="btn-settings-close" class="modal-close-btn">&times;</button>
+          </div>
+          <div class="modal-body" style="max-height: 75vh; overflow-y: auto; padding-right: 5px;">
+            <section id="view-ajustes" class="app-view active" style="padding: 0; display: block; background: none; box-shadow: none; border: none;">
+              
+              <!-- Members List -->
+              <div class="info-card settings-card">
+                <h3>Miembros del Hogar</h3>
+                <p class="card-desc">Los roles asignan responsabilidades en las rutinas de limpieza.</p>
+                <div id="family-list-container" class="family-list-container">
+                  <!-- Dynamically populated list -->
+                </div>
+                <button id="btn-add-member" class="btn-primary-sm" style="margin-top: 15px;">
+                  + Añadir Familiar
+                </button>
+              </div>
+
+              <!-- Season Configuration -->
+              <div class="info-card settings-card">
+                <h3>Configuración</h3>
+                <div class="settings-row">
+                  <div>
+                    <label class="setting-label">Temporada activa</label>
+                    <p class="setting-help">Ajusta la disponibilidad para la gestión doméstica.</p>
+                  </div>
+                  <select id="select-temporada" class="custom-select">
+                    <option value="verano">Verano (Mercedes tiempo completo)</option>
+                    <option value="escolar">Curso escolar</option>
+                  </select>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <label class="setting-label">Asignación Sábados</label>
+                    <p class="setting-help">Quién asume los roles A y B en la Bendición semanal.</p>
+                  </div>
+                  <div class="roles-edit-wrapper">
+                    <div class="role-subrow">
+                      <span>Adulto A:</span>
+                      <select id="select-adulto-a" class="custom-select-sm"></select>
+                    </div>
+                    <div class="role-subrow">
+                      <span>Adulto B:</span>
+                      <select id="select-adulto-b" class="custom-select-sm"></select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Danger Zone -->
+              <div class="info-card settings-card border-danger">
+                <h3 class="text-danger">Zona de Restablecimiento</h3>
+                <p class="card-desc">Restablece los datos de la app a los valores de fábrica predeterminados.</p>
+                <button id="btn-reset-data" class="btn-danger-outline">
+                  Restablecer todos los datos
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+    <!-- Persistent Floating Timer Panel -->
+    <div id="floating-timer" class="floating-timer-panel hide">
+      <div class="timer-card">
+        <div class="timer-info">
+          <span id="timer-task-name" class="timer-task-title">Rescate del suelo</span>
+          <span id="timer-time" class="timer-clock">05:00</span>
+        </div>
+        <div class="timer-controls">
+          <button id="timer-btn-toggle" class="timer-ctrl-btn" aria-label="Pausar/Reanudar">
+            <!-- Play/Pause SVG -->
+            <svg id="timer-svg-play" viewBox="0 0 24 24" width="20" height="20" style="display:none;"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            <svg id="timer-svg-pause" viewBox="0 0 24 24" width="20" height="20"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" fill="currentColor"/></svg>
+          </button>
+          <button id="timer-btn-close" class="timer-ctrl-btn btn-close" aria-label="Cerrar temporizador">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Dialog for Adding/Editing Family Members -->
+  <div id="modal-member" class="modal-overlay">
+    <div class="modal-card">
+      <h3 id="modal-title">Añadir Familiar</h3>
+      <form id="form-member">
+        <input type="hidden" id="member-index" value="-1">
+        <div class="form-group">
+          <label for="member-name">Nombre</label>
+          <input type="text" id="member-name" required placeholder="Ej. Antonio">
+        </div>
+        <div class="form-group">
+          <label for="member-age">Edad</label>
+          <input type="number" id="member-age" min="0" max="120" placeholder="Opcional">
+        </div>
+        <div class="form-group">
+          <label for="member-role">Rol</label>
+          <select id="member-role" class="custom-select">
+            <option value="adulto">Adulto</option>
+            <option value="niño">Niño</option>
+            <option value="bebé">Bebé</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btn-modal-cancel" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

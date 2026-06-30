@@ -1,0 +1,345 @@
+# Especificación técnica: App de Organización Familiar Diaria (Menú Semanal + Casa)
+
+## 1. Resumen del proyecto
+
+Construir una **Progressive Web App (PWA)** que sea el panel de control diario de la familia, con dos módulos integrados en la misma pantalla "Hoy":
+
+1. **Menú semanal**: qué toca comer (desayuno, comida, merienda, cena) cada día, con generación automática de lista de la compra.
+2. **Organización doméstica**: rutinas diarias (mañana/tarde/noche) con checklist y temporizador, limpieza semanal por zonas, bendición semanal de los sábados, y panel de puntos calientes — basado en el sistema FlyLady adaptado que la familia ya usa.
+
+Debe funcionar sin conexión, sin backend, y ser usable cómodamente desde el móvil por todos los adultos de la casa (y, en una vista simplificada, también por los niños mayores).
+
+**Usuario**: familia de 6 personas en España (Navarra) — 2 adultos (Antonio, en teletrabajo, y Mercedes) y 4 hijos (Carolina 6, Rocío 5, Jaime 3, Sofía bebé). Acceso a supermercados españoles habituales (Eroski, Mercadona, Carrefour).
+
+## 2. Objetivo funcional
+
+1. Al abrir la app, mostrar **el día actual** con sus 4 comidas (desayuno, comida, merienda, cena) y su acompañamiento.
+2. Permitir navegar a otros días de la semana (vista semanal).
+3. Generar automáticamente una **lista de la compra semanal**, agregando ingredientes y eliminando duplicados, organizada por secciones de supermercado (frescos, congelados, conservas/botes, lácteos, despensa).
+4. Permitir **marcar ítems de la lista como comprados** (checkbox persistente).
+5. Permitir **marcar una comida como "hecha"** (checkbox por comida/día), útil para llevar seguimiento.
+6. Persistencia local: todo se guarda en el dispositivo (no requiere login ni servidor).
+
+## 3. Stack técnico recomendado
+
+- **Frontend**: React + Vite (o Next.js si el agente lo prefiere), TypeScript.
+- **Estilos**: Tailwind CSS, diseño mobile-first.
+- **Persistencia**: localStorage o IndexedDB (sin backend).
+- **PWA**: manifest.json + service worker para uso offline e instalación en pantalla de inicio del móvil.
+- **Sin autenticación, sin base de datos remota.**
+
+Si el agente generador prefiere otro stack equivalente (por ejemplo HTML/JS vanilla, o Swift/Kotlin nativo), es aceptable siempre que cumpla los requisitos funcionales y de persistencia local.
+
+## 4. Estructura de datos (modelo base)
+
+```json
+{
+  "personasBase": 6,
+  "dias": [
+    {
+      "dia": "lunes",
+      "desayuno": {
+        "nombre": "Tortilla de jamón",
+        "ingredientes": [
+          { "item": "huevos", "cantidad": 2, "unidad": "ud", "seccion": "frescos" },
+          { "item": "jamón en taquitos", "cantidad": 50, "unidad": "g", "seccion": "frescos" }
+        ]
+      },
+      "comida": {
+        "nombre": "Lentejas estofadas con chorizo",
+        "ingredientes": [
+          { "item": "lenteja cocida (bote)", "cantidad": 1, "unidad": "bote", "seccion": "conservas" },
+          { "item": "chorizo", "cantidad": 100, "unidad": "g", "seccion": "frescos" }
+        ],
+        "acompañamiento": {
+          "tipo": "ensalada",
+          "ingredientes": [
+            { "item": "lechuga", "cantidad": 0.25, "unidad": "ud", "seccion": "frescos" },
+            { "item": "tomate", "cantidad": 1, "unidad": "ud", "seccion": "frescos" }
+          ]
+        }
+      },
+      "merienda": {
+        "nombre": "Yogur natural",
+        "ingredientes": [
+          { "item": "yogur natural", "cantidad": 1, "unidad": "ud", "seccion": "lacteos" }
+        ]
+      },
+      "cena": {
+        "nombre": "Pollo a la plancha",
+        "ingredientes": [
+          { "item": "pechuga de pollo", "cantidad": 150, "unidad": "g", "seccion": "frescos" }
+        ],
+        "acompañamiento": {
+          "tipo": "ensalada",
+          "ingredientes": [
+            { "item": "ensalada de bolsa", "cantidad": 0.3, "unidad": "bolsa", "seccion": "frescos" }
+          ]
+        }
+      }
+    }
+    // ... resto de días (martes a domingo)
+  ]
+}
+```
+
+> Nota para el agente generador: rellenar `dias` con los 7 días completos según el menú real (ver sección 7 de este documento, "Contenido completo del menú"). Las cantidades por ingrediente están calculadas para 1 persona; la app debe multiplicar por `personasBase` (o por el valor que el usuario configure) al generar la lista de la compra.
+
+## 5. Pantallas (UX)
+
+### 5.1 Pantalla "Hoy" (pantalla principal)
+- Header con el día de la semana y fecha.
+- 4 tarjetas: Desayuno / Comida / Merienda / Cena, cada una con:
+  - Nombre del plato.
+  - Acompañamiento (si aplica).
+  - Checkbox "Hecho".
+- Navegación rápida (flechas o swipe) para ir al día anterior/siguiente.
+
+### 5.2 Pantalla "Semana"
+- Vista tipo tabla o lista de los 7 días con las 4 comidas resumidas.
+- Tap en un día lleva a la vista "Hoy" de ese día.
+
+### 5.3 Pantalla "Lista de la compra"
+- Lista agrupada por sección de supermercado: Frescos / Congelados / Conservas y botes / Lácteos / Despensa.
+- Cada ítem con cantidad total agregada de la semana (ya multiplicada por número de personas).
+- Checkbox por ítem (se tacha al marcarlo).
+- Botón "Regenerar lista" (recalcula desde el menú, por si se editó algo).
+- Botón "Vaciar marcados" (quita los ítems ya comprados de la vista, o los desmarca todos).
+- Selector de número de personas (por defecto 6), que recalcula cantidades.
+
+### 5.4 Pantalla "Ajustes" (opcional, si el agente quiere ampliar)
+- Número de personas por defecto.
+- Posibilidad de editar/sustituir un plato de un día concreto (para variar semanas).
+
+## 6. Lógica clave a implementar
+
+1. **Detección del día actual**: usar la fecha del dispositivo para resaltar el día correspondiente en la vista semanal y abrir directamente la vista "Hoy" de ese día al iniciar la app.
+2. **Generación de la lista de la compra**:
+   - Recorrer los 7 días × 4 comidas × ingredientes.
+   - Agregar por nombre de ítem (normalizar texto, ej. "huevo" y "huevos" deben unificarse).
+   - Sumar cantidades, multiplicadas por `personasBase`.
+   - Agrupar resultado por `seccion`.
+3. **Persistencia**:
+   - Estado de checkboxes (comida hecha / ítem comprado) debe sobrevivir a cerrar y reabrir la app.
+   - Guardar por semana (para no arrastrar marcados de una semana a otra) — usar una clave tipo `compra-semana-2026-W27`.
+4. **Offline-first**: la app debe poder abrirse y usarse sin conexión a internet una vez instalada.
+
+## 7. Contenido completo del menú (datos a cargar)
+
+### Desayunos
+| Día | Plato |
+|---|---|
+| Lunes | Tortilla de jamón (2 huevos + taquitos de jamón) |
+| Martes | Lomo a la plancha + pimientos del piquillo |
+| Miércoles | Yogur natural + pipas de calabaza |
+| Jueves | Aguacate + caballa en lata |
+| Viernes | Tortilla de queso (2 huevos + queso rallado) |
+| Sábado | Fruta + kéfir |
+| Domingo | Tortilla de pavo (2 huevos + pechuga de pavo en taquitos) |
+
+### Comidas + acompañamiento
+| Día | Plato principal | Acompañamiento |
+|---|---|---|
+| Lunes | Lentejas estofadas con chorizo | Ensalada |
+| Martes | Merluza/bacalao a la plancha | Verdura salteada |
+| Miércoles | Filetes de pollo o ternera a la plancha | Puré de patata/calabaza |
+| Jueves | Tortilla de atún (huevos + atún en lata) | Gazpacho envasado |
+| Viernes | Garbanzos con verduras | Ensalada |
+| Sábado | Solomillo de cerdo o ternera a la plancha | Verdura asada |
+| Domingo | Paella de marisco o mixta | (no aplica, ya lleva verdura) |
+
+### Meriendas
+| Día | Plato |
+|---|---|
+| Lunes | Yogur natural |
+| Martes | Kéfir |
+| Miércoles | Tortilla francesa pequeña |
+| Jueves | Puñado de almendras |
+| Viernes | Jamón o lomo embutido |
+| Sábado | Puñado de nueces |
+| Domingo | Sardinas en lata |
+
+### Cenas (todas con ensalada/verdura)
+| Día | Plato |
+|---|---|
+| Lunes | Pollo a la plancha |
+| Martes | Tortilla de gambas |
+| Miércoles | Salmón a la plancha u horno |
+| Jueves | Lomo de cerdo a la plancha |
+| Viernes | Ternera a la plancha |
+| Sábado | Tortilla de setas y mejillón |
+| Domingo | Pollo a la plancha |
+
+> El agente generador debe convertir estas tablas en el modelo JSON de la sección 4, asignando ingredientes, cantidades por persona y sección de supermercado a cada plato (frescos, congelados, conservas, lácteos, despensa), siguiendo el criterio de "mínima preparación" con productos típicos de supermercado español (botes de legumbre cocida, congelados, conservas).
+
+## 8. Módulo 2: Organización doméstica diaria
+
+Este módulo se añade a la misma app (no es una app aparte) y convive con el menú semanal en la misma pantalla "Hoy". Está basado en el sistema de organización del hogar que la familia ya usa (adaptación del método FlyLady), con bloques de tiempo cortos y cronometrados.
+
+### 8.1 Familia y roles
+
+| Persona | Rol |
+|---|---|
+| Antonio (adulto) | Teletrabajo en casa. Apoya en doblado de ropa. Participa en rutinas diarias y bendición semanal. |
+| Mercedes (adulto) | De vacaciones hasta septiembre, a tiempo completo con los niños en verano. Encargada principal de la colada. Colidera rutinas y bendición semanal. |
+| Carolina (6 años) | Separa calcetines, lleva su ropa doblada a sus cajones, estira su cama, participa en el rescate del suelo. |
+| Rocío (5 años) | Mismo rol que Carolina. |
+| Jaime (3 años) | Tiene habitación propia. Participa en el rescate del suelo recogiendo sus juguetes. |
+| Sofía (bebé) | Duerme en la habitación principal. Sin responsabilidades asignadas. |
+
+> Configurar como lista editable de personas (nombre + edad + rol), no hardcodeada, por si cambia con el tiempo.
+
+### 8.2 Rutina diaria (checklist con temporizador)
+
+La app debe mostrar, en la vista "Hoy", junto a las comidas, tres bloques de rutina diaria con checkboxes y **temporizador integrado** (2, 5 o 15 min según la tarea):
+
+**Bloque mañana**
+| Tarea | Duración | Responsable |
+|---|---|---|
+| Iniciar lavadora | — | Adultos |
+| Vestirse hasta los zapatos | — | Adultos |
+| Ventilar y hacer cama principal | — | Adultos |
+| Ayudar a hacer camas infantiles | — | Adultos + niñas (6 y 5) |
+| Swish & Swipe (baños 1 y 2) | — | Adultos |
+| Vaciar el lavavajillas | 2 min | Adultos |
+| Apagar fuegos en puntos calientes | 2 min | Adultos |
+
+**Bloque tarde**
+| Tarea | Duración | Responsable |
+|---|---|---|
+| Gestionar lavadora (sacar/tender) | — | Mercedes o Antonio |
+| Doblar la colada del día | — | Mercedes y Antonio |
+| Guardar ropa limpia en cajones | — | Niños (6, 5 y 3 años) |
+
+**Bloque noche**
+| Tarea | Duración | Responsable |
+|---|---|---|
+| Rescate del suelo | 5 min | Toda la familia |
+| Brillar el fregadero | 5 min | Adultos |
+| Revisión de puntos calientes | 2 min | Adultos |
+| Preparar ropa del día siguiente | 3 min | Adultos |
+
+### 8.3 Limpieza semanal por zonas
+
+Una zona distinta cada día de lunes a viernes (rotación fija):
+
+| Día | Zona | Tareas |
+|---|---|---|
+| Lunes | Zona 1: Distribuidor y vajillero | Quitar polvo, revisar/tirar papeles de entrada, aspirar suelo de entrada |
+| Martes | Zona 2: Cocina-Salón | Limpiar microondas por dentro, frontales de muebles, mesa/barra |
+| Miércoles | Zona 3: Baño e infantil | Limpiar espejo, azulejos, fregar váter/bañera, cambiar toallas |
+| Jueves | Zona 4: Principal y baño adultos | Cambiar sábanas (principal y cuna), quitar polvo a mesitas/cabecero, limpiar lavabo/espejo |
+| Viernes | Zona 5: Lavadero y salón | Limpiar filtro lavadora/secadora, paño a electrodomésticos, tirar botes vacíos, sacudir/aspirar cojines del sofá |
+
+### 8.4 Bendición semanal del hogar (sábados)
+
+Bloque especial de ~30 minutos en pareja, con tareas repartidas entre Adulto A y Adulto B (asignación rotable o fija, configurable):
+
+| Tarea | Responsable sugerido |
+|---|---|
+| Aspirar suelos de toda la casa | Adulto A |
+| Mopa o fregado rápido (zonas de paso) | Adulto B |
+| Vaciar papeleras y poner bolsas nuevas | Adulto A |
+| Plumero/paño atrapapolvo en superficies principales | Adulto B |
+| Limpiar cristales de puertas/ventanas con huellas | Adulto A o B |
+
+### 8.5 Puntos calientes (hot spots) — vista de control rápido
+
+Sección fija y siempre visible (no depende del día) con los 4 puntos críticos de acumulación de desorden, cada uno con un checkbox de "despejado hoy":
+
+1. Encimera de la cocina
+2. Encimera divisoria cocina-salón
+3. Mueble vajillero del salón
+4. El suelo (zona de aterrizaje de juguetes, cojines, ropa, calcetines)
+
+### 8.6 Estructura de datos — organización doméstica
+
+```json
+{
+  "familia": [
+    { "nombre": "Antonio", "rol": "adulto" },
+    { "nombre": "Mercedes", "rol": "adulto" },
+    { "nombre": "Carolina", "edad": 6, "rol": "niño" },
+    { "nombre": "Rocío", "edad": 5, "rol": "niño" },
+    { "nombre": "Jaime", "edad": 3, "rol": "niño" },
+    { "nombre": "Sofía", "edad": 0, "rol": "bebé" }
+  ],
+  "rutinaDiaria": {
+    "mañana": [
+      { "tarea": "Iniciar lavadora", "responsable": "adultos", "duracionMin": null },
+      { "tarea": "Vaciar el lavavajillas", "responsable": "adultos", "duracionMin": 2 }
+    ],
+    "tarde": [
+      { "tarea": "Doblar la colada del día", "responsable": "Mercedes y Antonio", "duracionMin": null }
+    ],
+    "noche": [
+      { "tarea": "Rescate del suelo", "responsable": "toda la familia", "duracionMin": 5 }
+    ]
+  },
+  "zonasSemanales": {
+    "lunes": { "zona": "Distribuidor y vajillero", "tareas": ["Quitar polvo", "Revisar papeles de entrada", "Aspirar entrada"] },
+    "martes": { "zona": "Cocina-Salón", "tareas": ["Limpiar microondas por dentro", "Frontales de muebles", "Mesa/barra"] }
+  },
+  "bendicionSemanal": {
+    "dia": "sabado",
+    "tareas": [
+      { "tarea": "Aspirar suelos de toda la casa", "responsable": "Adulto A" },
+      { "tarea": "Mopa o fregado rápido", "responsable": "Adulto B" }
+    ]
+  },
+  "puntosCalientes": [
+    "Encimera de la cocina",
+    "Encimera divisoria cocina-salón",
+    "Mueble vajillero del salón",
+    "El suelo"
+  ]
+}
+```
+
+### 8.7 Pantalla "Hoy" ampliada
+
+La vista diaria pasa a tener dos secciones claramente diferenciadas (con pestañas o scroll):
+
+- **Sección Comida** (ya descrita en el módulo 1: desayuno/comida/merienda/cena).
+- **Sección Casa**: bloques mañana/tarde/noche con checklist y temporizador, zona de limpieza del día (si es lunes-viernes), bendición semanal (si es sábado), y el panel fijo de puntos calientes.
+
+Cada tarea con `duracionMin` debe lanzar un **temporizador visual** (cuenta atrás) al pulsarla, con aviso sonoro/vibración al terminar — replicando el uso real de alarma de 2/5/15 minutos que ya usa la familia.
+
+### 8.8 Notas para el agente generador
+
+- Las tareas con responsable "niños" deben mostrarse de forma visualmente diferenciada (iconos, colores) para que los propios niños puedan usar la pantalla si se les enseña.
+- La asignación de "Adulto A" / "Adulto B" en la bendición semanal y en tareas diarias debe ser configurable (por defecto Antonio = Adulto A, Mercedes = Adulto B, pero editable).
+- El "Rescate del suelo" debe poder dispararse también manualmente fuera de su franja horaria (botón "Rescate del suelo ahora"), ya que es una rutina que se activa de forma flexible antes de cenar/bañar a los niños.
+- Si se quiere reflejar el carácter estacional (verano = Mercedes y niños todo el día en casa, curso escolar = otros horarios), dejar un campo `temporada` configurable que en el futuro pueda ajustar qué bloques se muestran. De momento, no hay datos suficientes de horario escolar para modelarlo (sin información en las fuentes).
+
+## 9. Criterios de aceptación
+
+**Menú semanal**
+- [ ] La app abre directamente en el día actual.
+- [ ] Se pueden ver las 4 comidas del día con su acompañamiento.
+- [ ] Existe una vista semanal completa.
+- [ ] La lista de la compra se genera automáticamente sumando los 7 días, agrupada por sección, con cantidades ajustadas al nº de personas.
+- [ ] Los checkboxes (comida hecha / ítem comprado) persisten al cerrar y reabrir la app.
+
+**Organización doméstica**
+- [ ] La vista "Hoy" muestra los bloques de rutina diaria (mañana/tarde/noche) con checkboxes.
+- [ ] Las tareas con duración (2/5/15 min) lanzan un temporizador funcional con aviso al terminar.
+- [ ] Se muestra automáticamente la zona de limpieza semanal correspondiente al día (lunes-viernes).
+- [ ] Los sábados se muestra el bloque de "Bendición semanal del hogar" con tareas repartidas entre Adulto A y Adulto B.
+- [ ] El panel de "Puntos calientes" es visible permanentemente y permite marcar cada zona como despejada, reseteándose cada día.
+- [ ] Existe un botón manual para activar el "Rescate del suelo" en cualquier momento del día.
+- [ ] La lista de personas/familia es editable (nombre, edad, rol).
+
+**General**
+- [ ] La app funciona sin conexión tras la primera carga (PWA instalable).
+- [ ] Diseño responsive, usable cómodamente desde el móvil.
+- [ ] Todos los estados (checkboxes de comida y de tareas domésticas) se guardan por día y persisten al cerrar/reabrir la app.
+
+## 10. Extras opcionales (si el agente tiene margen)
+
+- Modo oscuro.
+- Notificación/recordatorio diario (ej. "Hoy toca lentejas" / "Hora del Rescate del suelo").
+- Posibilidad de editar un plato puntual de un día sin tocar el resto del menú.
+- Exportar la lista de la compra como texto para compartir por WhatsApp.
+- Vista de "racha" o progreso semanal de tareas domésticas completadas (motivacional, sin presión, solo informativo).
+- Modo "niños" simplificado para que Carolina y Rocío puedan marcar sus propias tareas (camas, calcetines, ropa en cajones) desde una vista con iconos grandes.
