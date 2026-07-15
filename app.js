@@ -386,6 +386,27 @@ document.addEventListener("DOMContentLoaded", () => {
       switchSubTab(e.target.value);
     });
   }
+
+  document.querySelectorAll(".focus-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      switchView("hoy");
+      switchSubTab(btn.dataset.subtab);
+    });
+  });
+
+  document.querySelectorAll(".app-nav .nav-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.view) {
+        switchView(btn.dataset.view);
+        if (btn.dataset.view === "hoy") switchSubTab("comida");
+      } else if (btn.dataset.subtabNav) {
+        switchView("hoy", btn.id);
+        switchSubTab(btn.dataset.subtabNav);
+      } else if (btn.hasAttribute("data-open-settings")) {
+        openSettingsModal();
+      }
+    });
+  });
   
   // Day navigation
   document.getElementById("prev-day-btn").addEventListener("click", () => navigateDay(-1));
@@ -432,15 +453,13 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-modal-cancel").addEventListener("click", closeMemberModal);
   
   // Settings Modal actions
-  document.getElementById("btn-open-settings").addEventListener("click", () => {
-    document.getElementById("settings-modal").classList.add("active");
-  });
+  document.getElementById("btn-open-settings").addEventListener("click", openSettingsModal);
   document.getElementById("btn-settings-close").addEventListener("click", () => {
-    document.getElementById("settings-modal").classList.remove("active");
+    closeSettingsModal();
   });
   document.getElementById("settings-modal").addEventListener("click", (e) => {
     if (e.target.id === "settings-modal") {
-      e.target.classList.remove("active");
+      closeSettingsModal();
     }
   });
   
@@ -505,10 +524,10 @@ function initApp() {
   
   // Sync and display the saved worry choice on startup
   const savedWorry = state.selectedWorry || "comida";
-  switchSubTab(savedWorry);
   
   // Start on view 'hoy'
   switchView('hoy');
+  switchSubTab(savedWorry);
 }
 
 // -------------------------------------------------------------
@@ -615,17 +634,15 @@ function navigateDay(direction) {
   renderHoyView();
 }
 
-function switchView(viewName) {
+function switchView(viewName, activeNavId) {
   // Hide all views
   document.querySelectorAll(".app-view").forEach(v => v.classList.remove("active"));
-  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
   
   // Show target
   const targetView = document.getElementById(`view-${viewName}`);
   if (targetView) targetView.classList.add("active");
   
-  const targetNav = document.getElementById(`nav-btn-${viewName}`);
-  if (targetNav) targetNav.classList.add("active");
+  syncNavState(activeNavId || `nav-btn-${viewName}`);
   
   // Specific view actions
   if (viewName === "hoy") {
@@ -653,10 +670,50 @@ function switchSubTab(subTabName) {
   if (select && select.value !== subTabName) {
     select.value = subTabName;
   }
+
+  document.querySelectorAll(".focus-tab").forEach(btn => {
+    const isActive = btn.dataset.subtab === subTabName;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-selected", isActive ? "true" : "false");
+  });
   
   // Save worry in state and localStorage
   state.selectedWorry = subTabName;
   saveStateToStorage();
+
+  const activeView = document.querySelector(".app-main > .app-view.active");
+  if (activeView && activeView.id === "view-hoy") {
+    syncNavState(subTabName === "casa" ? "nav-btn-casa" : "nav-btn-hoy");
+  }
+}
+
+function syncNavState(activeNavId) {
+  document.querySelectorAll(".nav-item").forEach(n => {
+    const isActive = n.id === activeNavId;
+    n.classList.toggle("active", isActive);
+    if (isActive) {
+      n.setAttribute("aria-current", "page");
+    } else {
+      n.removeAttribute("aria-current");
+    }
+  });
+}
+
+function openSettingsModal() {
+  document.getElementById("settings-modal").classList.add("active");
+  syncNavState("nav-btn-ajustes");
+}
+
+function closeSettingsModal() {
+  document.getElementById("settings-modal").classList.remove("active");
+  const activeView = document.querySelector(".app-main > .app-view.active");
+  if (activeView && activeView.id === "view-hoy" && state.selectedWorry === "casa") {
+    syncNavState("nav-btn-casa");
+  } else if (activeView) {
+    syncNavState(`nav-btn-${activeView.id.replace("view-", "")}`);
+  } else {
+    syncNavState("nav-btn-hoy");
+  }
 }
 
 // -------------------------------------------------------------

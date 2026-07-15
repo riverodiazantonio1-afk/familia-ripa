@@ -37,6 +37,7 @@
   --radius-lg: 16px;
   --radius-md: 12px;
   --radius-sm: 8px;
+  --bottom-nav-height: 76px;
   --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
@@ -125,7 +126,7 @@ body {
 .app-main {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 20px 80px 20px; /* space for floating timer */
+  padding: 20px 20px calc(var(--bottom-nav-height) + 28px) 20px;
   scroll-behavior: smooth;
 }
 
@@ -696,11 +697,14 @@ body {
   bottom: 0;
   left: 0;
   width: 100%;
-  background-color: var(--bg-secondary);
+  min-height: var(--bottom-nav-height);
+  background: rgba(20, 26, 23, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border-color);
   display: flex;
   justify-content: space-around;
-  padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0)) 0;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0)) 6px;
   z-index: 20;
 }
 
@@ -714,15 +718,26 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 5px;
   cursor: pointer;
   flex: 1;
-  transition: color var(--transition-fast);
-  padding: 4px;
+  min-width: 0;
+  min-height: 56px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+  padding: 6px 3px;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .nav-item.active {
-  color: var(--primary);
+  color: var(--text-primary);
+  background-color: var(--primary-light);
+}
+
+.nav-item:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: -2px;
 }
 
 .nav-icon {
@@ -757,16 +772,11 @@ body {
 /* Floating Timer Panel */
 .floating-timer-panel {
   position: absolute;
-  bottom: 20px;
+  bottom: calc(var(--bottom-nav-height) + 14px);
   left: 20px;
   right: 20px;
   z-index: 100;
   transition: transform var(--transition-smooth), opacity var(--transition-smooth);
-}
-
-/* Hide general views that are no longer needed */
-#view-semana, #view-compra {
-  display: none !important;
 }
 
 /* Header Gear Button styling */
@@ -1315,6 +1325,42 @@ body {
   animation: modalScale var(--transition-fast) forwards;
 }
 
+.modal-content {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+  animation: modalScale var(--transition-fast) forwards;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-body {
+  padding: 16px 18px 18px;
+}
+
+.modal-close-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
 @keyframes modalScale {
   from { transform: scale(0.95); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
@@ -1372,12 +1418,12 @@ body {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 16px;
+  padding: 14px;
   margin-bottom: 20px;
   box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .worry-label {
@@ -1389,9 +1435,57 @@ body {
   text-align: center;
 }
 
+.focus-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.focus-tab {
+  min-width: 0;
+  min-height: 50px;
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.focus-tab.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: white;
+  box-shadow: 0 8px 18px rgba(var(--primary-rgb), 0.22);
+}
+
+.focus-tab:active,
+.nav-item:active {
+  transform: scale(0.97);
+}
+
+.focus-tab:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+.focus-tab-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
 .select-styled-wrapper {
   position: relative;
   width: 100%;
+  display: none;
 }
 
 .worry-select {
@@ -1459,7 +1553,7 @@ body {
   }
 
   /* Hoy View: Single-column clean focus */
-  #view-hoy {
+  #view-hoy.active {
     display: block;
   }
 

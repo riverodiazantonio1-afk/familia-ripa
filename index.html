@@ -50,6 +50,20 @@
         <!-- Worry Selector (Psychological Focus Dropdown) -->
         <div class="worry-selector-container">
           <label for="select-preocupacion" class="worry-label">¿Qué te preocupa hoy?</label>
+          <div class="focus-tabs" role="tablist" aria-label="Prioridad de hoy">
+            <button type="button" class="focus-tab active" data-subtab="comida" role="tab" aria-selected="true">
+              <span class="focus-tab-icon">🍳</span>
+              <span>Cocinar</span>
+            </button>
+            <button type="button" class="focus-tab" data-subtab="comprar" role="tab" aria-selected="false">
+              <span class="focus-tab-icon">🛒</span>
+              <span>Comprar</span>
+            </button>
+            <button type="button" class="focus-tab" data-subtab="casa" role="tab" aria-selected="false">
+              <span class="focus-tab-icon">🧹</span>
+              <span>Casa</span>
+            </button>
+          </div>
           <div class="select-styled-wrapper">
             <select id="select-preocupacion" class="worry-select">
               <option value="comida">🍳 Qué cocinar hoy</option>
@@ -339,6 +353,32 @@
           </div>
         </div>
       </div>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="app-nav" aria-label="Navegación principal">
+      <button type="button" id="nav-btn-hoy" class="nav-item active" data-view="hoy" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5c-1.1 0-2 .9-2 2v13c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-2V2h-2v2H9V2H7zm12 8H5V6h14v4z" fill="currentColor"/></svg>
+        <span>Hoy</span>
+      </button>
+      <button type="button" id="nav-btn-casa" class="nav-item" data-subtab-nav="casa">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5z" fill="currentColor"/></svg>
+        <span>Casa</span>
+      </button>
+      <button type="button" id="nav-btn-semana" class="nav-item" data-view="semana">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2zm2 4v3h3V7H7zm5 0v3h5V7h-5zM7 12v5h3v-5H7zm5 0v5h5v-5h-5z" fill="currentColor"/></svg>
+        <span>Semana</span>
+      </button>
+      <button type="button" id="nav-btn-compra" class="nav-item" data-view="compra">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7l1.1-2h7.45c.75 0 1.41-.41 1.75-1.03L21 5H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z" fill="currentColor"/></svg>
+        <span>Compra</span>
+      </button>
+      <button type="button" id="nav-btn-ajustes" class="nav-item" data-open-settings>
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.43 12.98c.04-.32.07-.65.07-.98s-.02-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.37-.31-.6-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98L14.5 2.42C14.47 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.5.42L9.12 5.07c-.61.25-1.18.59-1.69.98l-2.49-1c-.23-.08-.48 0-.6.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.08.65-.08.98s.03.66.08.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.37.31.6.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.04.24.25.42.5.42h4c.25 0 .47-.18.5-.42l.38-2.65c.61-.25 1.18-.59 1.69-.98l2.49 1c.23.08.48 0 .6-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5z" fill="currentColor"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
 
     <!-- Persistent Floating Timer Panel -->
     <div id="floating-timer" class="floating-timer-panel hide">
